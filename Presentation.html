@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TomatoScan Presentation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            background-color: #000;
+        }
+        #presentation-container {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            overflow-x: scroll;
+            overflow-y: auto;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+        }
+        .slide {
+            flex: 0 0 100vw;
+            width: 100vw;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            box-sizing: border-box;
+            scroll-snap-align: start;
+            padding: 1rem;
+            transition: all 0.5s ease-in-out;
+            cursor: pointer;
+        }
+        .slide-frame {
+            width: 100%;
+            max-width: calc(100vh * 16 / 9);
+            min-height: calc(100vw * 9 / 16);
+            aspect-ratio: 16 / 9;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: clamp(1rem, 4vw, 2.5rem);
+            box-sizing: border-box;
+            position: relative;
+            overflow-y: auto;
+            overflow-x: hidden;
+            border-radius: 1.5rem;
+            transform: scale(0.95);
+            transition: all 0.5s ease-in-out;
+        }
+        .slide.is-visible .slide-frame {
+            transform: scale(1);
+        }
+        .slide-content {
+            max-width: 1100px;
+            width: 100%;
+            padding: 1rem;
+            opacity: 0;
+            transition: opacity 0.8s ease-in-out 0.4s;
+        }
+        .slide.is-visible .slide-content {
+            opacity: 1;
+        }
+        h1 { font-size: clamp(2.5rem, 6vw, 5rem); line-height: 1.1; }
+        h2 { font-size: clamp(1.8rem, 5vw, 2.8rem); line-height: 1.2; }
+        h3 { font-size: clamp(1.2rem, 3vw, 1.5rem); line-height: 1.3; }
+        p, li, strong { font-size: clamp(0.875rem, 2.2vw, 1.125rem); line-height: 1.6; }
+
+        .nav-arrow {
+            display: none;
+        }
+        .slide-counter {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: rgba(0, 0, 0, 0.5);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 9999px;
+            font-size: 0.9rem;
+            z-index: 50;
+        }
+        @keyframes draw-circle {
+            to { stroke-dashoffset: 60; }
+        }
+        .slide.is-visible .circle-progress {
+            animation: draw-circle 1s 0.3s ease-out forwards;
+        }
+        .phone-fill {
+            height: 0%;
+            transition: height 1s 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        .slide.is-visible .phone-fill-2022 { height: 51%; }
+        .slide.is-visible .phone-fill-2030 { height: 87%; }
+
+        /* First Slide Specifics */
+        .slide-1-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0c4a6e, #1e3a8a);
+            z-index: -1;
+        }
+        .slide-1-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(circle, #60A5FA 5%, transparent 6%), radial-gradient(circle, #93C5FD 5%, transparent 6%);
+            background-size: 150px 150px;
+            opacity: 0.05;
+            animation: pan-bg 20s linear infinite;
+        }
+        @keyframes pan-bg {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 100% 100%; }
+        }
+        .slide-1-content h1 {
+            letter-spacing: 0.1em;
+            transform: scale(0.8);
+            filter: blur(5px);
+            animation: glow-in 1s forwards cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            animation-delay: 0.3s;
+        }
+        .slide-1-content h3 {
+            opacity: 0;
+            animation: fade-in 1s forwards;
+            animation-delay: 1.3s;
+        }
+        .name-cup {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: slide-up 0.8s ease-out forwards;
+        }
+        .name-cup:nth-child(1) { animation-delay: 1.5s; }
+        .name-cup:nth-child(2) { animation-delay: 1.7s; }
+        .name-cup:nth-child(3) { animation-delay: 1.9s; }
+        .name-cup:nth-child(4) { animation-delay: 2.1s; }
+
+        @keyframes glow-in {
+            to {
+                transform: scale(1);
+                filter: blur(0);
+                text-shadow: 0 0 10px #93C5FD, 0 0 20px #93C5FD;
+            }
+        }
+        @keyframes fade-in {
+            to { opacity: 1; }
+        }
+        @keyframes slide-up {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* General content animations */
+        .animated-element {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+            transition-delay: 0.6s;
+        }
+        .slide.is-visible .animated-element {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Slide 8 adjustments */
+        .slide-8-content {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            text-align: center;
+        }
+        .slide-8-content .grid-container {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .slide-8-content .video-container {
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto;
+            aspect-ratio: 16 / 9;
+        }
+        .slide-8-text-shrink {
+            font-size: clamp(0.7rem, 1.8vw, 1rem);
+        }
+
+        /* Slide 11 Custom Styling */
+        .slide-11-bg {
+            background-image: linear-gradient(to right bottom, #10B981, #059669);
+        }
+        .slide-11-box {
+            background-color: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(5px);
+        }
+        .slide-11-title {
+            color: #A7F3D0;
+        }
+        .slide-11-text {
+            color: #D1FAE5;
+        }
+    </style>
+</head>
+<body>
+
+<div id="presentation-container">
+    <!-- Slide 1: Title - New Design -->
+    <section class="slide">
+        <div class="slide-frame bg-transparent" style="background-image: none;">
+            <div class="slide-1-bg"></div>
+            <div class="slide-content text-white flex justify-center items-center h-full">
+                <div class="flex-1 text-left">
+                    <h1 class="font-black tracking-widest uppercase text-blue-300">TomatoScan</h1>
+                    <h3 class="font-bold mt-2 text-gray-100">EXCELLENT MINDS</h3>
+                </div>
+                <div class="flex-1 text-right space-y-4">
+                    <div class="name-cup inline-block px-6 py-2 rounded-full bg-white/10 backdrop-blur-sm transition-all duration-300 hover:scale-105 hover:bg-white/20">
+                        <p class="text-gray-200">Abdelhamid Boujibar</p>
+                    </div>
+                    <div class="name-cup inline-block px-6 py-2 rounded-full bg-white/10 backdrop-blur-sm transition-all duration-300 hover:scale-105 hover:bg-white/20">
+                        <p class="text-gray-200">Marie Dogbey</p>
+                    </div>
+                    <div class="name-cup inline-block px-6 py-2 rounded-full bg-white/10 backdrop-blur-sm transition-all duration-300 hover:scale-105 hover:bg-white/20">
+                        <p class="text-gray-200">Pakamisa Zita</p>
+                    </div>
+                    <div class="name-cup inline-block px-6 py-2 rounded-full bg-white/10 backdrop-blur-sm transition-all duration-300 hover:scale-105 hover:bg-white/20">
+                        <p class="text-gray-200">Emmanuel Eze</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 2: The Problem -->
+    <section class="slide">
+        <div class="slide-frame bg-gray-50">
+            <div class="slide-content text-center">
+                <div class="flex justify-center items-center mb-4 animated-element">
+                     <svg class="w-16 h-16 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                </div>
+                <h2 class="font-bold mb-4 text-gray-800 animated-element">The Problem: Sustainable Development and Environmental Stewardship</h2>
+                <p class="max-w-4xl mx-auto mb-6 text-gray-600 animated-element">Farmers in remote regions lack accessible, real-time tools to diagnose crop diseases and assess ripeness, leading to harvest loss and reduced market value.</p>
+                <div class="bg-red-100 p-4 rounded-lg border-l-4 border-red-500 animated-element">
+                    <h3 class="font-bold text-red-800">Why It Matters</h3>
+                    <p class="mt-2 text-red-700">This information gap forces farmers to rely on guesswork, which can lead to the spread of disease, improper use of treatments, and significant financial losses, impacting local food security. **In fact, a single diseased plant can lead to the loss of up to 70% of a farmer's yield within a single season.**</p>
+                </div>
+                </div>
+        </div>
+    </section>
+
+    <!-- Slide 3: A Farmer's Story -->
+    <section class="slide">
+        <div class="slide-frame bg-white">
+            <div class="slide-content grid grid-cols-2 gap-8 items-center">
+                <div class="rounded-lg overflow-hidden shadow-2xl h-[90%] w-full animated-element">
+                    <img src="https://placehold.co/600x800/a3e635/3f3f46?text=Ahmed+Ouazani" alt="Farmer Ahmed Ouazani" class="w-full h-full object-cover">
+                </div>
+                <div class="text-left text-gray-700 animated-element">
+                    <h2 class="font-bold mb-4 text-gray-800">A Farmer's Story</h2>
+                    <p class="mb-4">This problem directly impacts farmers like <strong class="text-emerald-600">Ahmed Ouazani</strong>, a local tomato farmer in rural Marrakech with 15 years of experience.</p>
+                    <p>When Ahmed spots an unusual leaf or a blemish on a tomato, he faces uncertainty. Without quick access to an agronomist or diagnostic tools, he can't tell if it's a serious disease or a simple nutrient deficiency. **This uncertainty leaves him feeling helpless and anxious, often forcing him to make a desperate decision, like using a harsh pesticide that might not even be effective.**</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 4: Global Crop Losses -->
+    <section class="slide">
+        <div class="slide-frame bg-gray-50">
+            <div class="slide-content text-center">
+                <h2 class="font-bold mb-2 text-gray-800 animated-element">Global Crop Losses</h2>
+                <p class="mb-4 text-gray-600 animated-element">Each year, a staggering amount of potential harvest is lost before it even leaves the field. **This impacts not just farmers' incomes, but also contributes to global food shortages and increased prices for consumers.**</p>
+                <div class="bg-white p-4 rounded-lg shadow-lg border animated-element">
+                    <div class="w-full rounded-lg p-4">
+                        <h3 class="font-bold mb-4 text-gray-700">Up to 40% of Global Crop Production is Lost Annually</h3>
+                        <div class="flex justify-center items-center h-64">
+                           <div class="relative w-48 h-48">
+                                <svg class="w-full h-full" viewBox="0 0 36 36" style="transform: rotate(-90deg);">
+                                    <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#E5E7EB" stroke-width="3.8"></path>
+                                    <path class="circle-progress" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#EF4444" stroke-width="3.8" stroke-dasharray="100" stroke-dashoffset="100"></path>
+                                </svg>
+                                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-4xl font-bold text-red-500">40%</div>
+                           </div>
+                           <div class="ml-8 text-left">
+                                <p class="text-gray-600"><strong class="text-red-500">Pests & Diseases</strong> are the primary cause.</p>
+                                <p class="text-gray-600">This costs the global economy over <strong class="text-red-500">$220 Billion</strong> per year.</p>
+                           </div>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-sm text-gray-500 mt-4 animated-element">Source: Food and Agriculture Organization of the United Nations (FAO)</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 5: The Expert Accessibility Gap -->
+    <section class="slide">
+        <div class="slide-frame bg-white">
+            <div class="slide-content text-center">
+                <h2 class="font-bold mb-2 text-gray-800 animated-element">The Expert Accessibility Gap</h2>
+                <p class="mb-6 text-gray-600 animated-element">In Sub-Saharan Africa, the number of trained agricultural advisors is critically low. **This is often due to physical barriers, such as a lack of transportation and long travel times in rural areas, making expert advice a rare and precious commodity.**</p>
+                <div class="bg-gray-50 p-6 rounded-lg shadow-lg border animated-element">
+                    <div class="flex items-center justify-center gap-8">
+                        <svg class="w-32 h-32 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283-.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                        <div class="text-left">
+                            <h1 class="font-black text-red-500">1 : 1,500+</h1>
+                            <p class="text-2xl text-gray-600">Ratio of Extension Agents to Farmers</p>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-sm text-gray-500 mt-4 animated-element">Source: African Plant Nutrition Institute (APNI)</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 6: The Rise of Mobile Farming -->
+    <section class="slide">
+        <div class="slide-frame bg-gray-50">
+            <div class="slide-content text-center flex flex-col justify-center items-center h-full">
+                <h2 class="font-bold mb-2 text-gray-800 animated-element">The Rise of Mobile Farming</h2>
+                <p class="mb-4 text-gray-600 animated-element">The rapid increase in smartphone adoption among farmers in developing nations demonstrates the feasibility of a mobile-first solution, putting powerful tools directly in their hands.</p>
+                <div class="bg-white p-6 rounded-lg shadow-lg border flex flex-col items-center justify-center animated-element w-full max-w-sm mx-auto">
+                    <h3 class="font-bold mb-6 text-gray-700">Smartphone Adoption Projections</h3>
+                    <div class="flex justify-around items-center w-full max-w-sm">
+                        <!-- 2022 Data -->
+                        <div class="text-center">
+                            <div class="relative w-24 h-48 mx-auto border-4 border-gray-400 rounded-2xl flex items-end">
+                                <div class="w-full bg-gray-300 rounded-b-xl phone-fill phone-fill-2022"></div>
+                            </div>
+                            <p class="text-5xl font-bold text-gray-700 mt-2">51%</p>
+                            <p class="text-xl text-gray-500">2022</p>
+                        </div>
+                        <!-- Arrow -->
+                        <div class="text-emerald-500">
+                            <svg class="w-24 h-24" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
+                        </div>
+                        <!-- 2030 Data -->
+                        <div class="text-center">
+                            <div class="relative w-24 h-48 mx-auto border-4 border-emerald-500 rounded-2xl flex items-end">
+                                <div class="w-full bg-emerald-400 rounded-b-xl phone-fill phone-fill-2030"></div>
+                            </div>
+                            <p class="text-5xl font-bold text-emerald-600 mt-2">87%</p>
+                            <p class="text-xl text-gray-500">2030</p>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-sm text-gray-500 mt-4 animated-element">Source: GSMA, "The Mobile Economy 2023"</p>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Slides 7 to 13 -->
+    <section class="slide">
+        <div class="slide-frame bg-slate-800 text-white">
+            <div class="slide-content text-center">
+                <h2 class="font-black mb-6 uppercase tracking-wider animated-element">Our Solution</h2>
+                <div class="bg-slate-700 p-6 rounded-lg grid grid-cols-2 gap-8 items-center animated-element">
+                    <div class="text-center">
+                         <svg class="w-32 h-32 mx-auto mb-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                        <h3 class="font-bold">The TomatoScan App</h3>
+                        <p class="mt-2 text-slate-300">A mobile application that uses a smartphone's camera and a machine-learning model to provide instant diagnostics on tomato health and ripeness.</p>
+                    </div>
+                    <div class="text-left">
+                        <h3 class="font-bold mb-4">Why We Chose It:</h3>
+                        <ul class="space-y-3">
+                            <li class="flex items-start"><span class="text-emerald-400 mr-2">✔</span> This solution is highly accessible, leveraging technology that many farmers already own.</li>
+                            <li class="flex items-start"><span class="text-emerald-400 mr-2">✔</span> It empowers them with immediate, actionable data without the need for expensive, specialized sensors.</li>
+                            <li class="flex items-start"><span class="text-emerald-400 mr-2">✔</span> This makes it a practical and scalable tool to help optimize farming practices.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="slide">
+        <div class="slide-frame bg-slate-800 text-white">
+            <div class="slide-content slide-8-content flex flex-col justify-between h-full">
+                <div class="flex-grow flex flex-col justify-center items-center">
+                     <h2 class="font-bold mb-4 animated-element">Showcasing Our Solution</h2>
+                
+                     <p class="text-lg text-slate-300 mb-6 animated-element slide-8-text-shrink">Our solution is presented as a set of wireframes, which you can see in action in our video walkthrough. The design focuses on simplicity and ease of use, making it accessible even for users with limited technical literacy. Each wireframe represents a key function: scanning a plant, viewing diagnostic results, and reviewing past scans in the history log.</p>
+
+                     <div class="grid-container animated-element">
+                         <div class="text-center">
+                             <p class="mb-2 text-lg font-bold">Scan</p>
+                             <img src="https://placehold.co/400x300/1e293b/a7f3d0?text=Scan" alt="Wireframe 1" class="rounded-lg shadow-lg">
+                         </div>
+                         <div class="text-center">
+                             <p class="mb-2 text-lg font-bold">Results</p>
+                             <img src="https://placehold.co/400x300/1e293b/a7f3d0?text=Results" alt="Wireframe 2" class="rounded-lg shadow-lg">
+                         </div>
+                         <div class="text-center">
+                             <p class="mb-2 text-lg font-bold">History</p>
+                             <img src="https://placehold.co/400x300/1e293b/a7f3d0?text=History" alt="Wireframe 3" class="rounded-lg shadow-lg">
+                         </div>
+                     </div>
+                </div>
+
+                <div class="video-container animated-element" style="transition-delay: 0.6s;">
+                    <iframe class="w-full h-full" src="https://www.youtube.com/embed/Uwmb4G3dlcc" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="slide">
+        <div class="slide-frame bg-white">
+            <div class="slide-content">
+                <h2 class="font-bold text-center mb-6 text-gray-800 animated-element">User Testing Feedback</h2>
+                <div class="grid grid-cols-2 gap-8">
+                    <div class="bg-blue-50 p-6 rounded-lg border-l-4 border-blue-500 animated-element">
+                        <h3 class="font-bold text-blue-800 mb-4">Needs 🌱</h3>
+                        <ul class="space-y-3 text-2xl text-blue-900">
+                            <li><strong>Offline Functionality:</strong> Critical for use in fields.</li>
+                            <li><strong>Weather Information:</strong> Desired for better planning.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-yellow-50 p-6 rounded-lg border-l-4 border-yellow-500 animated-element" style="transition-delay: 0.2s;">
+                        <h3 class="font-bold text-yellow-800 mb-4">Pain Points ⚠️</h3>
+                        <ul class="space-y-3 text-2xl text-yellow-900">
+                            <li><strong>Slow Scan Speed:</strong> 4-5 seconds is too slow.</li>
+                            <li><strong>Lack of Error Feedback:</strong> Users were confused by failures.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="slide">
+        <div class="slide-frame bg-gray-50">
+            <div class="slide-content">
+                <h2 class="font-bold text-center mb-6 text-gray-800 animated-element">Recommended Changes</h2>
+                <div class="grid grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-lg shadow-md text-center border animated-element">
+                        <h3 class="font-bold mb-2 text-gray-800">Offline Scanning</h3>
+                        <p class="text-gray-600">Process images on-device to remove internet dependency.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-md text-center border animated-element" style="transition-delay: 0.1s;">
+                        <h3 class="font-bold mb-2 text-gray-800">Improve Scan Speed</h3>
+                        <p class="text-gray-600">Optimize the model with lower-res images for faster results.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-md text-center border animated-element" style="transition-delay: 0.2s;">
+                        <h3 class="font-bold mb-2 text-gray-800">Add Error Guidance</h3>
+                        <p class="text-gray-600">Implement clear error messages and on-screen tips.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-md text-center border animated-element" style="transition-delay: 0.3s;">
+                        <h3 class="font-bold mb-2 text-gray-800">Integrate Weather</h3>
+                        <p class="text-gray-600">Add a compact weather forecast widget to the main screen.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="slide">
+        <div class="slide-frame slide-11-bg text-white">
+            <div class="slide-content text-center">
+                <h2 class="font-black mb-6 uppercase tracking-wider slide-11-title animated-element">Our Vision for the Future</h2>
+                <div class="grid grid-cols-3 gap-6">
+                    <div class="p-6 rounded-lg slide-11-box animated-element">
+                        <h3 class="font-bold mb-2">Expand AI Model</h3>
+                        <p class="slide-11-text">Train for more crops, diseases, and deficiencies.</p>
+                    </div>
+                    <div class="p-6 rounded-lg slide-11-box animated-element" style="transition-delay: 0.1s;">
+                        <h3 class="font-bold mb-2">Integrate Sensors</h3>
+                        <p class="slide-11-text">Sync with low-cost soil moisture sensors via Bluetooth.</p>
+                    </div>
+                    <div class="p-6 rounded-lg slide-11-box animated-element" style="transition-delay: 0.2s;">
+                        <h3 class="font-bold mb-2">Build a Community</h3>
+                        <p class="slide-11-text">Connect farmers with experts and create a marketplace.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="slide">
+        <div class="slide-frame bg-gray-50">
+            <div class="slide-content text-center">
+                <h2 class="font-bold mb-4 text-gray-800 animated-element">Returning to Our WHY</h2>
+                <p class="max-w-4xl mx-auto mb-6 text-gray-600 animated-element">Our mission is to address the critical challenge of diagnostic uncertainty that hinders farmers' productivity and livelihoods.</p>
+                <div class="bg-emerald-600 text-white p-6 rounded-lg shadow-lg animated-element">
+                    <h3 class="font-bold">How TomatoScan Makes a Difference</h3>
+                    <p class="mt-2">By democratizing technology, we place powerful, real-time data into the hands of farmers, empowering them to protect their crops, increase yields, and build more resilient futures.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="slide">
+        <div class="slide-frame bg-gray-200">
+            <div class="slide-content">
+                <h2 class="font-bold text-center mb-6 text-gray-800 animated-element">Our Inspiration</h2>
+                <div class="bg-white p-6 rounded-lg shadow-md text-left max-w-3xl mx-auto border animated-element">
+                    <h3 class="font-bold mb-4 text-gray-700">Similar Successful Solutions</h3>
+                    <p class="text-gray-600 mb-4">The <strong class="text-emerald-600">Plantix app</strong> is a widely used AI-powered tool that helps farmers diagnose crop diseases from images. Its success in India and Africa validates the model of using mobile technology for agricultural support.</p>
+                    <h3 class="font-bold mb-4 text-gray-700">Potential Partner Organizations</h3>
+                    <ul class="list-disc list-inside space-y-2 text-gray-600">
+                        <li><strong>African Agricultural Technology Foundation (AATF):</strong> Focuses on public-private partnerships to deliver technology to smallholder farmers.</li>
+                        <li><strong>Farm Africa:</strong> An organization working to boost harvests, protect the environment, and connect farmers to markets.</li>
+                        <li><strong>Alliance for a Green Revolution in Africa (AGRA):</strong> Works to transform agriculture into a system that empowers smallholder farmers.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<div id="slide-counter" class="slide-counter">1 / 13</div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const container = document.getElementById('presentation-container');
+            const slides = document.querySelectorAll('.slide');
+            const slideCounter = document.getElementById('slide-counter');
+            const totalSlides = slides.length;
+            let currentSlide = 0;
+            let scrollTimeout;
+
+            function updateUI(slideIndex) {
+                currentSlide = slideIndex;
+                slideCounter.textContent = `${currentSlide + 1} / ${totalSlides}`;
+                
+                slides.forEach((slide, index) => {
+                    if (index === currentSlide) {
+                        slide.classList.add('is-visible');
+                    } else {
+                        slide.classList.remove('is-visible');
+                    }
+                });
+            }
+
+            function goToSlide(slideIndex) {
+                if (slideIndex >= 0 && slideIndex < totalSlides) {
+                    slides[slideIndex].scrollIntoView({ behavior: 'smooth' });
+                }
+            }
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                    } else {
+                        entry.target.classList.remove('is-visible');
+                    }
+                });
+            }, { threshold: 0.6 });
+
+            slides.forEach((slide, index) => {
+                observer.observe(slide);
+                // New logic to advance slide on click/tap
+                slide.addEventListener('click', () => {
+                    if (index < totalSlides - 1) {
+                        goToSlide(index + 1);
+                    }
+                });
+            });
+
+            container.addEventListener('scroll', () => {
+                clearTimeout(scrollTimeout);
+                scrollTimeout = setTimeout(() => {
+                    const containerWidth = container.offsetWidth;
+                    const newSlideIndex = Math.round(container.scrollLeft / containerWidth);
+                    if (newSlideIndex !== currentSlide) {
+                         updateUI(newSlideIndex);
+                    }
+                }, 150);
+            });
+            updateUI(0);
+        });
+    </script>
+</body>
+</html>
